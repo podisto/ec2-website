@@ -1,0 +1,10 @@
+.terraform/
+
+*.tfstate
+*.tfstate.backup
+*.tfstate.*
+
+
+# Editor/OS files
+.vscode/
+.DS_Store
