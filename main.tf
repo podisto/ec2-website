@@ -1,6 +1,5 @@
 provider "aws" {
-  region  = "ca-central-1"
-  profile = "terraform-ec2"
+  region = var.region
 }
 
 data "aws_ami" "debian" {
@@ -20,7 +19,7 @@ data "aws_ami" "debian" {
 }
 
 resource "aws_security_group" "web_server_sg" {
-  name        = "web-server-ec2-sg"
+  name        = var.sg_name
   description = "Allow HTTP and SSH inbound and outbound traffic from anywhere"
 
   ingress {
@@ -40,24 +39,24 @@ resource "aws_security_group" "web_server_sg" {
   }
 
   tags = {
-    Name = "sg-web-server"
+    Name = var.sg_name
   }
 }
 
 resource "aws_instance" "web_server" {
   ami           = data.aws_ami.debian.id
-  instance_type = "t3.micro"
+  instance_type = var.instance_type
 
   vpc_security_group_ids = [aws_security_group.web_server_sg.id]
 
   user_data = file("${path.module}/data/user-data.sh")
 
   tags = {
-    Name = "ec2-web-server"
+    Name = var.instance_name
   }
 }
 
-output "web_server_url" {
-  description = "URL to access the web server"
-  value       = "http://${aws_instance.web_server.public_ip}"
+module "tf_state" {
+  source      = "./modules/tf-state-management"
+  bucket_name = "ec2-website-tf-state-bucket"
 }
